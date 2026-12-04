@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HamTale</title>
+  <style>
+    :root {
+      color: #4E3423;
+      background: #F6F0E6;
+      font-family: "Yu Gothic", "Hiragino Sans", Meiryo, sans-serif;
+    }
+    body { margin: 0; }
+    .phone {
+      max-width: 460px;
+      margin: 16px auto;
+      background: #FFFCF8;
+      border: 1px solid #F0E2D0;
+      border-radius: 28px;
+      box-shadow: 0 12px 36px rgba(78, 52, 35, 0.08);
+      padding: 18px 14px 28px;
+    }
+    h1 { margin: 0; color: #E07A2F; font-size: 28px; }
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #E7F6EC;
+      color: #1F8A4C;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #1F8A4C; }
+    .tabs { display: flex; gap: 4px; background: #FFF8EE; border-radius: 14px; padding: 4px; margin: 14px 0; }
+    .tabs button {
+      flex: 1; border: 0; background: transparent; color: #7A5A43;
+      border-radius: 10px; padding: 8px 4px; font-weight: 700; cursor: pointer;
+    }
+    .tabs button[aria-selected="true"] { background: #fff; color: #E07A2F; }
+    .label { color: #7A5A43; font-size: 14px; font-weight: 700; margin: 10px 0 8px; }
+    .hero {
+      background: linear-gradient(180deg, #FFF4E4, #FFE7CC);
+      border-radius: 20px; padding: 18px 16px; margin: 8px 0 14px;
+      font-size: 20px; font-weight: 800; line-height: 1.45;
+    }
+    .switch { display: flex; gap: 8px; margin-bottom: 8px; }
+    .switch button {
+      flex: 1; border: 1px solid #F0E2D0; background: #fff; color: #7A5A43;
+      border-radius: 12px; padding: 8px; cursor: pointer; font-weight: 700;
+    }
+    .switch button.active { background: #FFF4E4; color: #E07A2F; border-color: #E07A2F; }
+    .card {
+      background: #fff; border: 1px solid #F0E2D0; border-radius: 18px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .title { font-size: 18px; font-weight: 800; }
+    .badge { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .normal { background: #E7F6EC; color: #1F8A4C; }
+    .caution { background: #FFF6D8; color: #8A6A00; }
+    .change { background: #FFE6D2; color: #C65A12; }
+    .number { font-size: 36px; font-weight: 800; line-height: 1.2; margin: 8px 0 4px; }
+    .detail { margin: 0; color: #7A5A43; font-size: 14px; line-height: 1.55; }
+    .explain { margin: 6px 0 0; font-weight: 700; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #F0E2D0; }
+    .row span:first-child { color: #7A5A43; }
+    .note { background: #FFF8EE; border-radius: 16px; padding: 12px 14px; margin-top: 8px; }
+    .note p { margin: 0 0 8px; color: #7A5A43; font-size: 12px; line-height: 1.6; }
+    .note p:last-child { margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #F0E2D0; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; }
+    .bars div { flex: 1; background: #E07A2F; border-radius: 6px 6px 0 0; }
+    .bars.sleep div { background: #8C6A4F; }
+    .days { display: flex; gap: 6px; font-size: 10px; color: #7A5A43; }
+    .days span { flex: 1; text-align: center; }
+    video { width: 100%; border-radius: 16px; background: #111; margin: 8px 0 12px; }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-home" aria-selected="true">🏠 ホーム</button>
+      <button type="button" role="tab" id="tab-camera" aria-selected="false">📷 カメラ</button>
+      <button type="button" role="tab" id="tab-log" aria-selected="false">📊 記録</button>
+      <button type="button" role="tab" id="tab-news" aria-selected="false">🔔 お知らせ</button>
+    </div>
+
+    <section id="home" class="panel active">
+      <h1>HamTale</h1>
+      <div class="live"><span class="dot"></span>LIVE 見守り稼働中</div>
+      <p class="label">今日のハムスターの様子</p>
+      <div class="switch">
+        <button type="button" id="mode-normal" class="active">通常（いつも通り）</button>
+        <button type="button" id="mode-caution">注意（運動が少なめ：15分）</button>
+      </div>
+      <div class="hero" id="hero">今日も元気です！<br>いつも通りの生活リズムで<br>過ごしています</div>
+      <article class="card">
+        <div class="top"><div class="title">🐾 運動（活動状況）</div><span class="badge normal" id="exercise-badge">いつも通り</span></div>
+        <div class="number" id="exercise-number">42分</div>
+        <p class="detail" id="exercise-detail"></p>
+        <p class="explain" id="exercise-explain">元気に動いています！</p>
+      </article>
+      <article class="card">
+        <div class="top"><div class="title">💤 睡眠（休息状況）</div><span class="badge normal">いつも通り</span></div>
+        <div class="number" id="sleep-number">-</div>
+        <p class="detail" id="sleep-detail"></p>
+        <p class="explain" id="sleep-explain"></p>
+      </article>
+      <article class="card">
+        <div class="top"><div class="title">🥕 食事（食生活）</div><span class="badge normal">いつも通り</span></div>
+        <div class="number">2時間前</div>
+        <p class="detail" id="meal-detail"></p>
+        <p class="explain">食事をする様子を確認しました</p>
+      </article>
+      <p class="label">5つの場所の回数と時間</p>
+      <div id="zone-cards"></div>
+    </section>
+
+    <section id="camera" class="panel">
+      <h1>カメラ</h1>
+      <video src="hamster.mp4" controls playsinline preload="metadata"></video>
+      <p class="detail">トイレ、睡眠、回し車、食事、水の5つの場所を数えています。</p>
+      <div id="camera-cards"></div>
+      <p class="explain" id="activity-line"></p>
+    </section>
+
+    <section id="log" class="panel">
+      <h1>記録</h1>
+      <p class="label">1週間の運動時間と睡眠時間</p>
+      <p class="detail">運動（分）</p>
+      <div class="bars" id="exercise-bars"></div>
+      <div class="days" id="exercise-days"></div>
+      <p class="detail">睡眠（時間）</p>
+      <div class="bars sleep" id="sleep-bars"></div>
+      <p class="explain" id="week-summary"></p>
+      <p class="detail">月〜土はいつものリズムの見本です。今日の運動時間は、ホームの切り替えに合わせています。</p>
+      <p class="label">今回の動画の解析結果</p>
+      <table>
+        <thead><tr><th>項目</th><th>訪問回数</th><th>滞在秒数</th></tr></thead>
+        <tbody id="log-table"></tbody>
+      </table>
+    </section>
+
+    <section id="news" class="panel">
+      <h1>お知らせ</h1>
+      <p class="label">これまでのお知らせ</p>
+      <div id="notices"></div>
+      <p class="label">この子の基本情報</p>
+      <article class="card" id="profile"></article>
+    </section>
+
+    <div class="note">
+      <p>プライバシー保護モード稼働中：ケージ外の映像はすべて端末内で黒塗り処理され、外部には送信されません</p>
+      <p>※普段のその子自身の行動と比較するための表示であり、病気の診断を意味するものではありません</p>
+    </div>
+  </main>
+  <script>
+    const NAMES = {
+      "Total activity": "総活動",
+      Toilet: "トイレ（Toilet）",
+      Sleep: "睡眠（ハウス）",
+      Wheel: "回し車（Wheel）",
+      Food: "食事（Food）",
+      Water: "水（Water）"
+    };
+    const CARDS = [
+      ["トイレ Toilet", "Toilet"],
+      ["睡眠 Sleep", "Sleep"],
+      ["回し車 Wheel", "Wheel"],
+      ["食事 Food", "Food"],
+      ["水 Water", "Water"]
+    ];
+    let rows = [];
+    let cautious = false;
+
+    function durationText(seconds) {
+      seconds = Number(seconds) || 0;
+      if (seconds >= 60) {
+        let minutes = Math.floor(seconds / 60);
+        let remain = Math.round(seconds - minutes * 60);
+        if (remain === 60) { minutes += 1; remain = 0; }
+        return minutes + "分" + remain + "秒";
+      }
+      return seconds.toFixed(1) + "秒";
+    }
+    function zone(name) {
+      return rows.find((row) => row.zone === name) || { visits: 0, dwell_seconds: 0 };
+    }
+    function visitsOf(name) {
+      const value = zone(name).visits;
+      return value === "" || value == null || Number.isNaN(Number(value)) ? 0 : Number(value);
+    }
+    function card(title, detail) {
+      const visits = title.startsWith("睡眠") ? visitsOf("Sleep")
+        : title.startsWith("トイレ") ? visitsOf("Toilet")
+        : title.startsWith("回し車") ? visitsOf("Wheel")
+        : title.startsWith("食事") ? visitsOf("Food")
+        : visitsOf("Water");
+      const key = title.includes("Sleep") ? "Sleep" : title.includes("Toilet") ? "Toilet" : title.includes("Wheel") ? "Wheel" : title.includes("Food") ? "Food" : "Water";
+      const seconds = durationText(zone(key).dwell_seconds);
+      const body = key === "Sleep"
+        ? "ハウス内で10分以上動きがない状態を睡眠として計測しています。合計 " + seconds + " です。"
+        : "滞在時間は " + seconds + " です。";
+      return '<article class="card"><div class="top"><div class="title">' + title + '</div><span class="badge normal">いつも通り</span></div><div class="number">' + visits + '回</div><p class="detail">' + body + '</p></article>';
+    }
+    function render() {
+      const activity = durationText(zone("Total activity").dwell_seconds);
+      const wheelVisits = visitsOf("Wheel");
+      const wheelSeconds = durationText(zone("Wheel").dwell_seconds);
+      const foodVisits = visitsOf("Food");
+      const foodSeconds = durationText(zone("Food").dwell_seconds);
+      const waterVisits = visitsOf("Water");
+      const waterSeconds = durationText(zone("Water").dwell_seconds);
+      const sleepVisits = visitsOf("Sleep");
+      const sleepSeconds = Number(zone("Sleep").dwell_seconds) || 0;
+      document.getElementById("hero").innerHTML = cautious
+        ? "運動が少なめです。<br>今日は静かに過ごしています。"
+        : "今日も元気です！<br>いつも通りの生活リズムで<br>過ごしています";
+      document.getElementById("exercise-number").textContent = cautious ? "15分" : "42分";
+      document.getElementById("exercise-badge").className = "badge " + (cautious ? "caution" : "normal");
+      document.getElementById("exercise-badge").textContent = cautious ? "いつもより少なめ" : "いつも通り";
+      document.getElementById("exercise-explain").textContent = cautious ? "今日の運動はいつもより短めです。" : "元気に動いています！";
+      document.getElementById("exercise-detail").textContent = "今回の動画での検知：総活動 " + activity + "、回し車 " + wheelVisits + "回（" + wheelSeconds + "）";
+      document.getElementById("sleep-number").textContent = durationText(sleepSeconds);
+      document.getElementById("sleep-detail").textContent = "今回の動画での検知：ハウス " + sleepVisits + "回（" + durationText(sleepSeconds) + "）";
+      document.getElementById("sleep-explain").textContent = sleepSeconds > 0
+        ? "ハウス内で10分以上動きがない状態を睡眠として計測しています"
+        : "ハウス内で10分以上動きがなかった睡眠はありませんでした";
+      document.getElementById("meal-detail").textContent = "今回の動画での検知：エサ " + foodVisits + "回（" + foodSeconds + "）、水 " + waterVisits + "回（" + waterSeconds + "）";
+      const cards = CARDS.map(([title]) => card(title)).join("");
+      document.getElementById("zone-cards").innerHTML = cards;
+      document.getElementById("camera-cards").innerHTML = cards;
+      document.getElementById("activity-line").textContent = "この動画で動いていた時間の合計は " + activity + " です。";
+      document.getElementById("log-table").innerHTML = rows.map((row) => {
+        const visits = row.visits === "" || row.visits == null ? "—" : String(parseInt(row.visits, 10));
+        return "<tr><td>" + (NAMES[row.zone] || row.zone) + "</td><td>" + visits + "</td><td>" + Number(row.dwell_seconds).toFixed(2) + "</td></tr>";
+      }).join("");
+      const exerciseToday = cautious ? 15 : 42;
+      const exercise = [40, 44, 38, 46, 41, 43, exerciseToday];
+      const sleep = [10.2, 9.6, 10.4, 9.8, 10.1, 9.9, 10];
+      const labels = ["11/9", "11/10", "11/11", "11/12", "11/13", "11/14", "11/15"];
+      document.getElementById("exercise-bars").innerHTML = exercise.map((value) => '<div style="height:' + (value / 48 * 100) + '%"></div>').join("");
+      document.getElementById("exercise-days").innerHTML = labels.map((label) => "<span>" + label + "</span>").join("");
+      document.getElementById("sleep-bars").innerHTML = sleep.map((value) => '<div style="height:' + (value / 12 * 100) + '%"></div>').join("");
+      document.getElementById("week-summary").textContent = cautious
+        ? "今日の運動は15分で、ふだんの40分前後より短めです。睡眠は約10時間で、休息はいつも通りです。"
+        : "この1週間も、運動は40分前後、睡眠は約10時間で安定しています。今日も同じくらい動けています。";
+      const notices = [];
+      if (cautious) notices.push(["caution", "今日", "運動が少なめです", "今日の運動は15分で、いつもより短めです。様子を見てあげてください。"]);
+      notices.push(
+        ["normal", "今日", "食事の様子を確認しました", "エサ皿の近くで " + foodVisits + "回、動きを検知しました。"],
+        ["normal", "今日", "水を飲みに来ました", "給水器のところで " + waterVisits + "回、検知しました。"],
+        ["change", "3日前", "回し車の使い方", "回し車に乗っている時間が、その子のいつもの様子と少し違いました。"],
+        ["normal", "昨日", "1日のまとめ", "運動も睡眠も、いつも通りのリズムでした。"]
+      );
+      document.getElementById("notices").innerHTML = notices.map(([level, when, title, body]) =>
+        '<article class="card"><div class="top"><div class="title">' + title + '</div><span class="badge ' + level + '">' + ({normal:"いつも通り",caution:"いつもより少なめ",change:"いつもと違う様子"}[level]) + '</span></div><p class="detail">' + when + '</p><p class="explain">' + body + '</p></article>'
+      ).join("");
+    }
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/).slice(1);
+      rows = lines.map((line) => {
+        const [zone, visits, dwell] = line.split(",");
+        return { zone, visits, dwell_seconds: dwell };
+      });
+      render();
+    }
+    document.querySelectorAll("[role=tab]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("[role=tab]").forEach((tab) => tab.setAttribute("aria-selected", "false"));
+        document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+        button.setAttribute("aria-selected", "true");
+        document.getElementById(button.id.replace("tab-", "")).classList.add("active");
+      });
+    });
+    document.getElementById("mode-normal").addEventListener("click", () => {
+      cautious = false;
+      document.getElementById("mode-normal").classList.add("active");
+      document.getElementById("mode-caution").classList.remove("active");
+      render();
+    });
+    document.getElementById("mode-caution").addEventListener("click", () => {
+      cautious = true;
+      document.getElementById("mode-caution").classList.add("active");
+      document.getElementById("mode-normal").classList.remove("active");
+      render();
+    });
+    document.getElementById("profile").innerHTML = [
+      ["名前", "ファースト"], ["年齢", "7ヶ月"], ["体重", "148g"], ["性別", "オス"], ["種類", "ゴールデンハムスター"]
+    ].map(([label, value]) => '<div class="row"><span>' + label + '</span><span>' + value + '</span></div>').join("") + '<p class="detail">アプリに登録してある情報です。</p>';
+    fetch("activity_log.csv").then((response) => response.text()).then(parseCsv).catch(() => {
+      document.getElementById("hero").textContent = "activity_log.csv を読み込めませんでした。";
+    });
+  </script>
+</body>
+</html>
